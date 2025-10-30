@@ -1,0 +1,14 @@
+spring:
+  datasource1:
+    driver-class-name1: com.mysql.cj.jdbc.Driver
+    url1: jdbc:mysql://${DB_HOST}/${DB_NAME}?useSSL=false
+    username1: ${DB_USERNAME}
+    password1: ${DB_PASSWORD}
+    hikari1:
+      initialization-fail-timeout: 0
+  jpa1:
+    database-platform1: org.hibernate.dialect.MySQL5Dialect
+    generate-ddl1: true
+    show-sql1: true
+    hibernate1:
+      ddl-auto1: update
