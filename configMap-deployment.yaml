@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: my-app
+spec:
+  containers:
+    - name: my-container
+      image: config-demo
+      imagePullPolicy: Never
+      env:
+      - name: SPRING_PROFILES_ACTIVE
+        value: "dev" # Or "dev", "test", etc.
+      #- name: spring.datasource1.url1
+      #  value: url1Dev
+     # - name: spring.datasource1.username1
+     #   value: username1Dev
+     # - name: spring.datasource1.password1
+     #   value: password1Dev
+      volumeMounts:
+        - name: config-volume
+          mountPath: /config/application.yml
+  volumes:
+    - name: config-volume
+      configMap:
+        name: springboot-config

@@ -1,65 +1,42 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  creationTimestamp: null
-  labels:
-    app: springboot-k8-config
-  name: springboot-k8-config
+  name: my-app-deployment
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: springboot-k8-config
-  strategy: {}
+      app: my-app
   template:
     metadata:
-      creationTimestamp: null
       labels:
-        app: springboot-k8-config
+        app: my-app
     spec:
+      volumes:
+        - name: config-volume
+          configMap:
+            name: springboot-config # Reference the name of your ConfigMap
       containers:
-        - image: springboot-k8-config
+        - name: my-container
+          image: config-demo # Replace with your desired image
           imagePullPolicy: Never
-          name: hello-spring-k8s
-          ports:
-            - containerPort: 8080
-          env:   # Setting Enviornmental Variables
-            - name: DB_HOST   # Setting Database host address from configMap
-              valueFrom :
-                configMapKeyRef :
-                  name : db-config
-                  key :  host
-
-            - name: DB_NAME  # Setting Database name from configMap
-              valueFrom :
-                configMapKeyRef :
-                  name : db-config
-                  key :  dbName
-
-            - name: DB_USERNAME  # Setting Database username from Secret
-              valueFrom :
-                secretKeyRef :
-                  name : mysql-secrets
-                  key :  username
-
-            - name: DB_PASSWORD # Setting Database password from Secret
-              valueFrom :
-                secretKeyRef :
-                  name : mysql-secrets
-                  key :  password
-
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: "dev" # Or "dev", "test", etc.
+          volumeMounts:
+            - name: config-volume
+              mountPath: /config/application.yml # Path inside the container where ConfigMap data will be mounted
 ---
 
 apiVersion: v1 # Kubernetes API version
 kind: Service # Kubernetes resource kind we are creating
 metadata: # Metadata of the resource kind we are creating
-  name: springboot-crud-svc
+  name: config-demo-svc
 spec:
   selector:
-    app: springboot-k8-config
+    app: my-app
   ports:
     - protocol: "TCP"
       port: 8080 # The port that the service is running on in the cluster
       targetPort: 8080 # The port exposed by the service
   type: NodePort # type of the service.
-

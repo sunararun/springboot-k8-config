@@ -1,17 +1,5 @@
-# Stage 1: Build the application (if using a multi-stage build for smaller image size)
-FROM openjdk:17-jdk-slim AS build
-WORKDIR /app
-COPY .mvn/ .mvn
-COPY mvnw pom.xml ./
-RUN ./mvnw dependency:go-offline
-COPY src ./src
-RUN ./mvnw package -DskipTests
+FROM  eclipse-temurin:17-jdk-focal
 
-# Stage 2: Create the runtime image
-FROM openjdk:17-jdk-slim
-WORKDIR /app
-COPY --from=build /app/target/*.jar springboot-k8-config.jar
-EXPOSE 9090
+COPY target/*.jar config-demo.jar
 
-# Command to run the application, specifying external configuration locations
-ENTRYPOINT ["java", "-jar", "springboot-k8-config.jar"]
+ENTRYPOINT ["java", "-jar", "config-demo.jar"]
